@@ -1,0 +1,128 @@
+stages:
+  - setup
+  - build
+  - test
+  - report
+  - deploy
+
+variables:
+  NODE_VERSION: "18"
+  WCAG_LEVEL: "AA"
+  CI_ARTIFACT_PATHS: "a11y-reports/"
+
+setup:
+  stage: setup
+  image: node:${NODE_VERSION}
+  script:
+    - npm install
+  cache:
+    paths:
+      - node_modules/
+  artifacts:
+    paths:
+      - node_modules/
+
+build:
+  stage: build
+  image: node:${NODE_VERSION}
+  dependencies:
+    - setup
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+      - node_modules/
+
+test:wcag-a:
+  stage: test
+  image: node:${NODE_VERSION}
+  dependencies:
+    - build
+  script:
+    - npm run test:a11y -- --wcagLevel A
+  artifacts:
+    paths:
+      - a11y-reports/
+    reports:
+      junit: a11y-reports/report.xml
+  allow_failure: false
+
+test:wcag-aa:
+  stage: test
+  image: node:${NODE_VERSION}
+  dependencies:
+    - build
+  script:
+    - npm run test:a11y -- --wcagLevel AA
+  artifacts:
+    paths:
+      - a11y-reports/
+    reports:
+      junit: a11y-reports/report.xml
+  allow_failure: false
+
+test:wcag-aaa:
+  stage: test
+  image: node:${NODE_VERSION}
+  dependencies:
+    - build
+  script:
+    - npm run test:a11y -- --wcagLevel AAA
+  artifacts:
+    paths:
+      - a11y-reports/
+  allow_failure: true
+
+generate_report:
+  stage: report
+  image: node:${NODE_VERSION}
+  dependencies:
+    - test:wcag-a
+    - test:wcag-aa
+  script:
+    - npm run merge:reports
+  artifacts:
+    paths:
+      - final-report.html
+  only:
+    - merge_requests
+    - main
+
+pages:
+  stage: deploy
+  dependencies:
+    - generate_report
+  script:
+    - mkdir -p public
+    - cp final-report.html public/index.html
+    - cp -r a11y-reports/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+
+notify_slack:
+  stage: deploy
+  image: node:${NODE_VERSION}
+  script:
+    - |
+      curl -X POST $SLACK_WEBHOOK \
+        -H 'Content-type: application/json' \
+        -d '{
+          "text": "Accessibility Tests Completed",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*Accessibility Test Results*\nProject: '$CI_PROJECT_NAME'\nBranch: '$CI_COMMIT_BRANCH'\nStatus: '"${CI_JOB_STATUS}"'"
+              }
+            }
+          ]
+        }'
+  when: always
+  dependencies: []
+  only:
+    - main

@@ -1,0 +1,93 @@
+name: Accessibility Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Run accessibility tests daily
+    - cron: '0 2 * * *'
+
+jobs:
+  accessibility-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        wcag-level: ['A', 'AA', 'AAA']
+        node-version: [16.x, 18.x]
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Run accessibility tests - WCAG ${{ matrix.wcag-level }}
+        run: npm run test:a11y -- --wcagLevel ${{ matrix.wcag-level }}
+        env:
+          WCAG_LEVEL: ${{ matrix.wcag-level }}
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: accessibility-reports-${{ matrix.wcag-level }}
+          path: a11y-reports/
+          retention-days: 30
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: daun/playwright-report-comment@v3
+        with:
+          report-path: a11y-reports/accessibility-report-*.html
+
+      - name: Fail if violations exceed threshold
+        if: failure()
+        run: |
+          echo "Accessibility violations exceed threshold"
+          exit 1
+
+  report-generation:
+    needs: accessibility-tests
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v3
+        with:
+          path: all-reports
+
+      - name: Merge reports
+        run: |
+          npm run merge:reports -- --input all-reports --output final-report.html
+
+      - name: Deploy reports
+        if: github.ref == 'refs/heads/main'
+        run: |
+          npm run deploy:reports -- --path final-report.html
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+
+      - name: Notify Slack
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: 'Accessibility Tests Report'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow

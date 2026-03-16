@@ -1,0 +1,11 @@
+// Create a complete accessibility test framework with these requirements:
+// 1. TypeScript-based test runner
+// 2. MCP client for accessibility server communication  
+// 3. Support for Jest/Mocha test integration
+// 4. WCAG 2.1 AA/AAA compliance checking
+// 5. Automated DOM scanning and violation detection
+// 6. Detailed reporting with remediation suggestions
+// 7. CI/CD pipeline integration
+// 8. Configuration file support (JSON/YAML)
+// 
+// Include error handling, logging, and extensible plugin architecture

@@ -1,0 +1,44 @@
+{
+  "projectName": "my-accessible-app",
+  "wcagLevel": "AA",
+  "testFramework": "jest",
+  "scanner": {
+    "options": {
+      "checkImages": true,
+      "checkForms": true,
+      "checkHeadings": true,
+      "checkContrast": false,
+      "checkKeyboard": true,
+      "checkLabels": true,
+      "checkARIA": true
+    }
+  },
+  "mcp": {
+    "enabled": false,
+    "url": "http://localhost:3000"
+  },
+  "reporting": {
+    "format": ["json", "html"],
+    "outputDir": "./a11y-reports",
+    "verbose": true
+  },
+  "logging": {
+    "level": "info",
+    "file": "./logs/a11y-test.log"
+  },
+  "plugins": [
+    {
+      "name": "slack-reporter",
+      "path": "./plugins/slack-reporter.js",
+      "config": {
+        "webhook_url": "${SLACK_WEBHOOK_URL}",
+        "channel": "#accessibility"
+      }
+    }
+  ],
+  "ci": {
+    "enabled": true,
+    "failThreshold": 70,
+    "reportOnFailure": true
+  }
+}
