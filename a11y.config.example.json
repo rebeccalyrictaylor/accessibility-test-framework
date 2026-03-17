@@ -14,7 +14,7 @@
     }
   },
   "mcp": {
-    "enabled": false,
+    "enabled": true,
     "url": "http://localhost:3000"
   },
   "reporting": {
@@ -38,7 +38,7 @@
   ],
   "ci": {
     "enabled": true,
-    "failThreshold": 70,
+    "failThreshold": 95,
     "reportOnFailure": true
   }
 }

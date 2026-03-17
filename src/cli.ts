@@ -61,7 +61,7 @@ Examples:
   npx a11y-test
   npx a11y-test --config a11y.config.json
   npx a11y-test --wcagLevel AAA --verbose
-  npx a11y-test --url https://example.com --output ./reports
+  npx a11y-test --url https://slalom.com --output ./reports
 
 For more information, visit: https://github.com/yourusername/accessibility-test-framework
   `);
@@ -88,6 +88,7 @@ async function main(): Promise<void> {
   }
 
   try {
+    let result: any;
     const logger = createLogger(
       args.verbose ? LogLevel.DEBUG : LogLevel.INFO,
       './a11y-test.log'
@@ -106,8 +107,9 @@ async function main(): Promise<void> {
     if (args.url) {
       logger.info(`Scanning URL: ${args.url}`);
       const result = await runner.scanURL(args.url);
+      logger.info('Scan completed', { result: result, violations: result.totalViolations });
       console.log(`\n✓ Scan completed`);
-      console.log(`  Score: ${result.score}/100`);
+      // console.log(`  Score: ${result.score}/100`);
       console.log(`  Violations: ${result.totalViolations}`);
       console.log(`  Status: ${result.passed ? 'PASSED' : 'FAILED'}`);
     } else {

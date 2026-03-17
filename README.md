@@ -276,7 +276,7 @@ Enable MCP for server-based scanning:
 Usage:
 
 ```typescript
-const result = await tester.testURL('https://example.com');
+const result = await tester.testURL('https://slalom.com');
 ```
 
 ## CI/CD Integration
@@ -361,7 +361,7 @@ const runner = createTestRunner({
 });
 
 await runner.initialize();
-const result = await runner.scanDOM(html, 'http://example.com');
+const result = await runner.scanDOM(html, 'http://slalom.com');
 await runner.cleanup();
 ```
 

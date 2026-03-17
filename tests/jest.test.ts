@@ -25,7 +25,7 @@ describe('Accessibility Tests with Jest', () => {
         </html>
       `;
 
-      const result = await tester.testHTML(html, 'http://example.com/test1');
+      const result = await tester.testHTML(html, 'https://slalom.com/');
       expect(result.totalViolations).toBeGreaterThan(0);
       expect(result.score).toBeLessThan(100);
     });
@@ -51,7 +51,7 @@ describe('Accessibility Tests with Jest', () => {
         </html>
       `;
 
-      const result = await tester.testHTML(html, 'http://example.com/test2');
+      const result = await tester.testHTML(html, 'https://slalom.com/');
       expect(result).toPassAccessibility();
     });
 

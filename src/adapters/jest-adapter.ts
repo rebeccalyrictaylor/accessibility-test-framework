@@ -12,7 +12,7 @@ import { RunnerOptions } from '../core/test-runner';
  *   const tester = createJestAccessibilityTest();
  *   
  *   it('should have no accessibility violations', async () => {
- *     await tester.testHTML('<html>...</html>', 'http://example.com');
+ *     await tester.testHTML('<html>...</html>', 'http://slalom.com');
  *   });
  * });
  * ```

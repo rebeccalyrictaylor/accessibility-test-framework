@@ -26,7 +26,7 @@ describe('Accessibility Tests with Mocha', function() {
         </html>
       `;
 
-      const result = await tester.testHTML(html, 'http://example.com/test1');
+      const result = await tester.testHTML(html, 'http://slalom.com/');
       expect(result.totalViolations).to.be.greaterThan(0);
       expect(result.score).to.be.lessThan(100);
     });
@@ -52,7 +52,7 @@ describe('Accessibility Tests with Mocha', function() {
         </html>
       `;
 
-      const result = await tester.testHTML(html, 'http://example.com/test2');
+      const result = await tester.testHTML(html, 'http://slalom.com/');
       accessibilityAssert.passed(result, 'Properly structured HTML should pass');
     });
 

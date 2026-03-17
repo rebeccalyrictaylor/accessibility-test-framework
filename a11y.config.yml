@@ -1,0 +1,50 @@
+projectName: my-accessible-app
+wcagLevel: AA
+testFramework: jest
+
+scanner:
+  options:
+    checkImages: true
+    checkForms: true
+    checkHeadings: true
+    checkContrast: false
+    checkKeyboard: true
+    checkLabels: true
+    checkARIA: true
+  customRules:
+    - ./custom-rules/button-rules.ts
+    - ./custom-rules/color-rules.ts
+
+mcp:
+  enabled: true
+  url: http://localhost:3000
+  timeout: 30000
+  retries: 3
+
+reporting:
+  format:
+    - json
+    - html
+    - csv
+  outputDir: ./a11y-reports
+  verbose: false
+
+logging:
+  level: info
+  file: ./logs/a11y-test.log
+
+plugins:
+  - name: slack-reporter
+    path: ./plugins/slack-reporter.ts
+    config:
+      webhook_url: ${SLACK_WEBHOOK_URL}
+      channel: '#accessibility'
+  - name: metrics-tracker
+    path: ./plugins/metrics-tracker.ts
+    config:
+      db_url: ${METRICS_DB_URL}
+
+ci:
+  enabled: true
+  failThreshold: 70
+  reportOnFailure: true

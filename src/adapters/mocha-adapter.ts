@@ -20,7 +20,7 @@ import { RunnerOptions } from '../core/test-runner';
  *   });
  *   
  *   it('should have no accessibility violations', async function() {
- *     await tester.testHTML('<html>...</html>', 'http://example.com');
+ *     await tester.testHTML('<html>...</html>', 'http://slalom.com');
  *   });
  * });
  * ```

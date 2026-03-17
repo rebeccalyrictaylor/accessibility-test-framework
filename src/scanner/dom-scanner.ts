@@ -307,21 +307,19 @@ export class DOMScanner {
     return violations;
   }
 
-  private hasAssociatedLabel(control: Element): boolean {
-    const id = control.id;
-    const name = control.getAttribute('name');
+private hasAssociatedLabel(control: Element): boolean {
+  const id = control.id;
+  const name = control.getAttribute('name');
 
-    // Check for explicit label
-    const labels = control.ownerDocument?.querySelectorAll('label');
-    if (labels) {
-      for (const label of labels) {
-        if (label.getAttribute('for') === id) return true;
-        if (label.contains(control)) return true;
-      }
-    }
-
-    return false;
+  // Check for explicit label
+  const labels = Array.from(control.ownerDocument?.querySelectorAll('label') || []);
+  for (const label of labels) {
+    if (label.getAttribute('for') === id) return true;
+    if (label.contains(control)) return true;
   }
+
+  return false;
+}
 
   private isValidRole(role: string): boolean {
     const validRoles = [

@@ -79,6 +79,7 @@ export class MCPClient {
       const requestUrl = new URL(req.method, this.url);
       
       const options = {
+        method: 'POST',
         timeout: this.timeout,
         headers: {
           'Content-Type': 'application/json',
@@ -135,11 +136,12 @@ export class MCPClient {
     });
   }
 
-  async scanDOM(htmlContent: string, options?: Record<string, any>): Promise<any> {
+  async scanURL(url: string, options?: Record<string, any>): Promise<any> {
+    console.log('MCPClient.scanURL called with', { url, options });
     return this.request({
-      method: '/scan',
+      method: '/test_accessibility',
       params: {
-        html: htmlContent,
+        url: url,
         ...options,
       },
     });

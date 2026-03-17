@@ -6,7 +6,13 @@ import { ReportGenerator, createReportGenerator } from '../reporting/report-gene
 import { ConfigLoader, FrameworkConfig, createConfigLoader } from '../config/config-loader';
 import { PluginManager, createPluginManager } from '../plugins/plugin-manager';
 import { DefaultErrorHandler, AccessibilityError } from '../utils/error-handler';
+import { Runner } from 'mocha';
 
+export interface MCPScanOptions {
+  tags?: string[];  // e.g., ['wcag21aa', 'wcag2aa']
+  width?: number;   // Viewport width
+  height?: number;  // Viewport height
+}
 export interface RunnerOptions {
   configPath?: string;
   wcagLevel?: WCAGLevel;
@@ -96,12 +102,12 @@ export class AccessibilityTestRunner {
       }
 
       // Test MCP connection if enabled
-      if (this.mcpClient) {
-        const isHealthy = await this.mcpClient.healthCheck();
-        if (!isHealthy) {
-          this.logger.warn('MCP server health check failed');
-        }
-      }
+      // if (this.mcpClient) {
+      //   const isHealthy = await this.mcpClient.healthCheck();
+      //   if (!isHealthy) {
+      //     this.logger.warn('MCP server health check failed');
+      //   }
+      // }
 
       this.logger.info('Test runner ready for execution');
     } catch (error) {
@@ -165,7 +171,7 @@ export class AccessibilityTestRunner {
     }
   }
 
-  async scanURL(url: string, options?: ScanOptions): Promise<TestResult> {
+  async scanURL(url: string, options?: MCPScanOptions): Promise<TestResult> {
     try {
       if (!this.mcpClient) {
         throw new AccessibilityError(
@@ -174,15 +180,28 @@ export class AccessibilityTestRunner {
         );
       }
 
+    // Apply defaults from config if not provided
+    // const defaultOptions: MCPScanOptions = {
+    //   tags: ['wcag21aa'],
+    //   width: 1280,
+    //   height: 800,
+    //   ...options,
+    // };
+
       this.logger.info('Starting URL scan', { url });
-      const result = await this.mcpClient.scanDOM(url, options);
+      const result = await this.mcpClient.scanURL(url);
+      const violations = JSON.parse(result.content[0].text).violations;
+      const numViolations = violations.length;
+
+      this.logger.info('\n\nURL scan completed', { url });
+      this.logger.info('Violations detected', { numViolations });
       
       // Process results...
       return {
-        passed: true,
-        score: 100,
-        totalViolations: 0,
-        details: result,
+        passed: numViolations === 0,
+        score: numViolations,
+        totalViolations: numViolations,
+        details: violations
       };
     } catch (error) {
       this.errorHandler.handle(error as Error, this.logger);
