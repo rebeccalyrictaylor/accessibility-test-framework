@@ -41,7 +41,7 @@ jobs:
 
       - name: Upload coverage reports
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: accessibility-reports-${{ matrix.wcag-level }}
           path: a11y-reports/
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v3
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           path: all-reports
 
@@ -91,3 +91,24 @@ jobs:
           text: 'Accessibility Tests Report'
           webhook_url: ${{ secrets.SLACK_WEBHOOK }}
           fields: repo,message,commit,author,action,eventName,ref,workflow
+
+  ai-agent:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Analyze Issue
+      id: analyze
+      run: |
+        # AI agent analyzes the issue
+        python ai_agent.py analyze-issue "${{ github.event.issue.body }}"
+    
+    # - name: Generate Fix
+    #   if: steps.analyze.outputs.fixable == 'true'
+    #   run: |
+    #     # AI agent generates and applies fix
+    #     python ai_agent.py generate-fix
+    
+    # - name: Create Pull Request
+    #   if: success()
+    #   run: |
+    #     # AI agent creates PR with fix
+    #     python ai_agent.py create-pr        
