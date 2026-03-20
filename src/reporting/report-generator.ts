@@ -440,6 +440,11 @@ export class ReportGenerator {
   }
 }
 
+/**
+ * Factory function to create a ReportGenerator
+ * @param logger - Optional logger instance
+ * @returns New ReportGenerator instance
+ */
 export const createReportGenerator = (logger?: Logger): ReportGenerator => {
   return new ReportGenerator(logger);
 };

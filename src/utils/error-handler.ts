@@ -76,6 +76,10 @@ export class DefaultErrorHandler implements ErrorHandler {
   }
 }
 
+/**
+ * Factory function to create an ErrorHandler
+ * @returns New ErrorHandler instance
+ */
 export const createErrorHandler = (): ErrorHandler => {
   return new DefaultErrorHandler();
 };

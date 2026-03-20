@@ -1,6 +1,6 @@
 import { Logger } from '../utils/logger';
 import { ScannerError } from '../utils/error-handler';
-import { Violation } from '../wcag/checker';
+import { Violation, WCAGLevel } from '../wcag/checker';
 
 export interface ScanOptions {
   includeHidden?: boolean;
@@ -35,10 +35,20 @@ export class DOMScanner {
     checkARIA: true,
   };
 
+  /**
+   * Create a new DOM scanner
+   * @param logger - Optional logger instance
+   */
   constructor(logger?: Logger) {
     this.logger = logger || new Logger();
   }
 
+  /**
+   * Scan DOM document for accessibility violations
+   * @param doc - Document to scan
+   * @param options - Scan options
+   * @returns Scan result with violations and warnings
+   */
   async scanDocument(doc: Document, options: ScanOptions = {}): Promise<ScanResult> {
     const opts = { ...this.defaultOptions, ...options };
     const violations: Violation[] = [];
@@ -380,6 +390,11 @@ private hasAssociatedLabel(control: Element): boolean {
   }
 }
 
+/**
+ * Factory function to create a DOMScanner
+ * @param logger - Optional logger instance
+ * @returns New DOMScanner instance
+ */
 export const createDOMScanner = (logger?: Logger): DOMScanner => {
   return new DOMScanner(logger);
 };

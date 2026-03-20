@@ -60,8 +60,9 @@ export class JestAccessibilityTest {
     return result;
   }
 
-  setExpectation(property: string, value: any): void {
-    expect((this.runner.getConfig() as any)[property]).toBe(value);
+  setExpectation(property: string, value: unknown): void {
+    const config = this.runner.getConfig() as Record<string, any>;
+    expect(config[property]).toBe(value);
   }
 
   getRunner(): AccessibilityTestRunner {
@@ -69,6 +70,11 @@ export class JestAccessibilityTest {
   }
 }
 
+/**
+ * Factory function to create a JestAccessibilityTest
+ * @param options - Runner options
+ * @returns New JestAccessibilityTest instance
+ */
 export const createJestAccessibilityTest = (options?: RunnerOptions): JestAccessibilityTest => {
   return new JestAccessibilityTest(options);
 };

@@ -9,7 +9,7 @@ export interface MCPRequest {
 }
 
 export interface MCPResponse {
-  result?: any;
+  result?: unknown;
   error?: {
     code: number;
     message: string;
@@ -183,6 +183,12 @@ export class MCPClient {
   }
 }
 
+/**
+ * Factory function to create an MCPClient
+ * @param config - MCP client configuration
+ * @returns New MCPClient instance
+ * @throws MCPError if configuration is invalid
+ */
 export const createMCPClient = (config: MCPClientConfig): MCPClient => {
   return new MCPClient(config);
 };

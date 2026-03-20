@@ -130,15 +130,32 @@ const WCAG_CRITERIA: Map<string, WCAGCriterion> = new Map([
     description: 'When text requires reading ability more advanced than the lower secondary education level',
     techniques: ['G86', 'G103', 'G79'],
   }],
+  ['4.1.2', {
+    id: '4.1.2',
+    name: 'Name, Role, Value',
+    level: WCAGLevel.A,
+    description: 'For all user interface components, the name and role can be programmatically determined',
+    techniques: ['ARIA4', 'ARIA5', 'ARIA16', 'G108', 'H88', 'H91'],
+  }],
 ]);
 
 export class WCAGComplianceChecker {
   private logger: Logger;
 
+  /**
+   * Create a new WCAG compliance checker
+   * @param logger - Optional logger instance
+   */
   constructor(logger?: Logger) {
     this.logger = logger || new Logger();
   }
 
+  /**
+   * Check WCAG compliance level against violations
+   * @param violations - Array of violations to check
+   * @param targetLevel - Target WCAG level to validate
+   * @returns Compliance result with summary and violations
+   */
   checkCompliance(violations: Violation[], targetLevel: WCAGLevel): ComplianceResult {
     // Get all criteria up to target level
     const targetCriteria = this.getCriteriaForLevel(targetLevel);
@@ -184,14 +201,28 @@ export class WCAGComplianceChecker {
     return criteria;
   }
 
+  /**
+   * Get WCAG criterion by ID
+   * @param id - Criterion ID (e.g., '1.1.1')
+   * @returns Criterion definition or undefined if not found
+   */
   getCriterion(id: string): WCAGCriterion | undefined {
     return WCAG_CRITERIA.get(id);
   }
 
+  /**
+   * Get all WCAG criteria
+   * @returns Map of all criteria indexed by ID
+   */
   getAllCriteria(): Map<string, WCAGCriterion> {
     return new Map(WCAG_CRITERIA);
   }
 
+  /**
+   * Get severity level for criterion
+   * @param criterionId - Criterion ID
+   * @returns Severity level
+   */
   getSeverity(criterionId: string): 'critical' | 'serious' | 'moderate' | 'minor' {
     const criterion = this.getCriterion(criterionId);
     if (!criterion) return 'minor';
@@ -209,9 +240,14 @@ export class WCAGComplianceChecker {
     }
   }
 
-  validateViolations(violations: Violation[]): { valid: Violation[]; invalid: any[] } {
+  /**
+   * Validate violations against WCAG criteria
+   * @param violations - Array of violations to validate
+   * @returns Validation result with valid and invalid violations
+   */
+  validateViolations(violations: Violation[]): { valid: Violation[]; invalid: Array<{ violation: Violation; reason: string }> } {
     const valid: Violation[] = [];
-    const invalid: any[] = [];
+    const invalid: Array<{ violation: Violation; reason: string }> = [];
 
     for (const violation of violations) {
       // Check if criterion exists and level is valid
@@ -258,6 +294,11 @@ export class WCAGComplianceChecker {
   }
 }
 
+/**
+ * Factory function to create a WCAGComplianceChecker
+ * @param logger - Optional logger instance
+ * @returns New WCAGComplianceChecker instance
+ */
 export const createWCAGChecker = (logger?: Logger): WCAGComplianceChecker => {
   return new WCAGComplianceChecker(logger);
 };

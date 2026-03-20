@@ -130,6 +130,12 @@ export class Logger {
   }
 }
 
+/**
+ * Factory function to create a Logger
+ * @param logLevel - Optional log level (default: INFO)
+ * @param logFile - Optional file path for file logging
+ * @returns New Logger instance
+ */
 export const createLogger = (logLevel?: LogLevel, logFile?: string): Logger => {
   return new Logger(logLevel, logFile);
 };

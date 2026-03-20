@@ -2,8 +2,9 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { createTestRunner } from './core/test-runner';
+import { createTestRunner, TestResult } from './core/test-runner';
 import { createLogger, LogLevel } from './utils/logger';
+import { WCAGLevel } from './wcag/checker';
 
 interface CliArgs {
   help?: boolean;
@@ -88,7 +89,7 @@ async function main(): Promise<void> {
   }
 
   try {
-    let result: any;
+    let result: TestResult | undefined;
     const logger = createLogger(
       args.verbose ? LogLevel.DEBUG : LogLevel.INFO,
       './a11y-test.log'
@@ -96,9 +97,12 @@ async function main(): Promise<void> {
 
     logger.info('Starting Accessibility Test Framework');
 
+    // Validate WCAG level if provided
+    const wcagLevel = args.wcagLevel ? (Object.values(WCAGLevel).includes(args.wcagLevel as WCAGLevel) ? (args.wcagLevel as WCAGLevel) : undefined) : undefined;
+
     const runner = createTestRunner({
       configPath: args.config,
-      wcagLevel: args.wcagLevel as any,
+      wcagLevel: wcagLevel,
       verbose: args.verbose,
     });
 

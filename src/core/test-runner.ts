@@ -24,7 +24,7 @@ export interface TestResult {
   passed: boolean;
   score: number;
   totalViolations: number;
-  details: any;
+  details: Record<string, any>;
 }
 
 export class AccessibilityTestRunner {
@@ -116,6 +116,13 @@ export class AccessibilityTestRunner {
     }
   }
 
+  /**
+   * Scan DOM content for accessibility violations
+   * @param htmlContent - HTML content to scan
+   * @param url - Optional URL for context
+   * @param options - Scan options
+   * @returns Test result
+   */
   async scanDOM(htmlContent: string, url?: string, options?: ScanOptions): Promise<TestResult> {
     try {
       this.logger.info('Starting DOM scan', { url });
@@ -170,8 +177,12 @@ export class AccessibilityTestRunner {
       throw error;
     }
   }
-
-  async scanURL(url: string, options?: MCPScanOptions): Promise<TestResult> {
+  /**
+   * Scan URL for accessibility violations
+   * @param url - URL to scan
+   * @param options - Scan options
+   * @returns Test result
+   */  async scanURL(url: string, options?: MCPScanOptions): Promise<TestResult> {
     try {
       if (!this.mcpClient) {
         throw new AccessibilityError(
@@ -238,6 +249,11 @@ export class AccessibilityTestRunner {
   }
 }
 
+/**
+ * Factory function to create an AccessibilityTestRunner
+ * @param options - Runner options
+ * @returns New AccessibilityTestRunner instance
+ */
 export const createTestRunner = (options?: RunnerOptions): AccessibilityTestRunner => {
   return new AccessibilityTestRunner(options);
 };

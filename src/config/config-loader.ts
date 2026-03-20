@@ -84,6 +84,12 @@ export class ConfigLoader {
     this.logger = logger || new Logger();
   }
 
+  /**
+   * Load configuration from file or use defaults
+   * @param configPath - Optional path to config file (JSON/YAML)
+   * @returns Loaded configuration merged with defaults
+   * @throws ConfigurationError if file cannot be loaded or parsed
+   */
   loadConfig(configPath?: string): FrameworkConfig {
     if (!configPath) {
       this.logger.info('Using default configuration');
@@ -196,8 +202,11 @@ export class ConfigLoader {
       });
     }
   }
-
-  validateConfig(config: FrameworkConfig): { valid: boolean; errors: string[] } {
+  /**
+   * Validate configuration against schema
+   * @param config - Configuration to validate
+   * @returns Validation result with errors if invalid
+   */  validateConfig(config: FrameworkConfig): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
 
     if (!config.projectName || typeof config.projectName !== 'string') {
@@ -231,6 +240,11 @@ export class ConfigLoader {
   }
 }
 
+/**
+ * Factory function to create a ConfigLoader
+ * @param logger - Optional logger instance
+ * @returns New ConfigLoader instance
+ */
 export const createConfigLoader = (logger?: Logger): ConfigLoader => {
   return new ConfigLoader(logger);
 };
