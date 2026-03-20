@@ -34,6 +34,8 @@ npx a11y-mcp-server
 
 ## Running the MCP Server
 
+For agent-driven accessibility workflows, see [README.md#using-the-accessibility-agent](README.md#using-the-accessibility-agent) and [tests/AGENTS.md](tests/AGENTS.md).
+
 ### Start the HTTP Bridge Server
 
 The framework includes a bridge that exposes the A11y MCP server over HTTP so the framework can communicate with it:

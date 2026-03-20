@@ -348,6 +348,40 @@ npm run test:a11y -- --verbose
 npm run test:a11y -- --output ./reports
 ```
 
+## Using the Accessibility Agent
+
+This repository includes task-specific agent instructions for accessibility work in `tests/AGENTS.md`.
+
+Use the accessibility agent when you want help with:
+- Running the accessibility workflow end to end
+- Diagnosing failing accessibility or integration tests
+- Fixing ARIA, semantic HTML, landmark, keyboard, or `data-testid` issues
+- Verifying MCP server setup before URL-based scans
+
+Expected agent behavior:
+- It should acknowledge that the instructions were loaded by saying **Accessibility Agent Used**
+- It should start the MCP server before running accessibility scans
+- It should run unit tests before scanning a target URL
+- It should analyze failures by identifying the exact error, root cause, fix, and verification step
+
+Recommended workflow:
+
+```bash
+# 1. Start the MCP bridge
+npm run mcp:server
+
+# 2. Run unit tests
+npm run test:mocha
+
+# Optional: run the full unit suite
+npm test
+
+# 3. Run the accessibility scan
+npm run test:a11y -- --config a11y.config.json --url https://www.slalom.com/ca/en
+```
+
+If a unit test fails, fix that issue before running the URL scan. If the failure is in the MCP bridge or shared workflow logic, escalate to the root agent instructions in `.github/workflows/AGENTS.md`.
+
 ## API Reference
 
 ### AccessibilityTestRunner

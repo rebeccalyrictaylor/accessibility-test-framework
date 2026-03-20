@@ -61,6 +61,8 @@ See `a11y.config.example.json` and `a11y.config.example.yml` for configuration e
 ## Learn More
 
 - Read [README.md](README.md) for full documentation
+- Accessibility agent usage: [README.md#using-the-accessibility-agent](README.md#using-the-accessibility-agent)
 - Check [tests/](tests/) for usage examples
+- Accessibility agent instructions: [tests/AGENTS.md](tests/AGENTS.md)
 - View [plugins/](plugins/) for plugin examples
 - See [.github/workflows/](.github/workflows/) for CI/CD setup
